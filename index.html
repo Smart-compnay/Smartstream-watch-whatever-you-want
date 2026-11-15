@@ -71,11 +71,15 @@
     </script>
 
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: 'Heebo', sans-serif;
             background-color: #0a0a0a;
             color: #ffffff;
-            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -91,10 +95,12 @@
         .movie-card {
             transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
         }
-        .movie-card:hover {
-            transform: scale(1.05);
-            z-index: 20;
-            box-shadow: 0 12px 28px -5px rgba(229, 9, 20, 0.45);
+        @media (min-width: 768px) {
+            .movie-card:hover {
+                transform: scale(1.05);
+                z-index: 20;
+                box-shadow: 0 12px 28px -5px rgba(229, 9, 20, 0.45);
+            }
         }
 
         /* Glassmorphism Panels */
@@ -103,6 +109,24 @@
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* Mobile Bottom Bar & Bottom Sheet Glassmorphism */
+        .mobile-bottom-dock {
+            background: linear-gradient(180deg, rgba(16, 16, 20, 0.92) 0%, rgba(8, 8, 10, 0.98) 100%);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 -12px 35px rgba(0, 0, 0, 0.85);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @keyframes mobileSheetSlideUp {
+            from { opacity: 0; transform: translateY(32px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-sheet-up {
+            animation: mobileSheetSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         /* Cinema Auditorium & Red Velvet Seats Background for Profile Selector */
@@ -122,14 +146,20 @@
             transform: translateY(-6px) scale(1.03);
         }
         .profile-ghost-actions {
-            opacity: 0.78;
-            transform: translateY(2px);
+            opacity: 0.85;
+            transform: translateY(0);
             transition: all 0.25s ease;
         }
-        .profile-card:hover .profile-ghost-actions,
-        .profile-card:focus-within .profile-ghost-actions {
-            opacity: 1;
-            transform: translateY(0);
+        @media (min-width: 768px) {
+            .profile-ghost-actions {
+                opacity: 0.78;
+                transform: translateY(2px);
+            }
+            .profile-card:hover .profile-ghost-actions,
+            .profile-card:focus-within .profile-ghost-actions {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Intro Animations */
@@ -239,7 +269,7 @@
             transition: transform 0.6s ease;
         }
 
-        /* Custom Video Player */
+        /* Custom Video Player (Unchanged) */
         #customPlayer {
             position: fixed;
             inset: 0;
@@ -336,7 +366,7 @@
     <!-- 1. Cinematic Intro Overlay                                -->
     <!-- ========================================================= -->
     <div id="introOverlay" class="fixed inset-0 z-[100000] bg-black flex flex-col items-center justify-center overflow-hidden transition-opacity duration-700 pointer-events-auto">
-        <div class="absolute w-[480px] h-[480px] bg-red-600/20 rounded-full blur-[130px] animate-pulse"></div>
+        <div class="absolute w-[340px] sm:w-[480px] h-[340px] sm:h-[480px] bg-red-600/20 rounded-full blur-[130px] animate-pulse"></div>
         <div class="relative z-10 flex flex-col items-center justify-center">
             <div id="introTextWrapper" class="flex items-center gap-2 text-5xl sm:text-7xl font-black tracking-tighter" dir="ltr">
                 <span id="introSmart" class="opacity-0 bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">Smart</span>
@@ -349,25 +379,26 @@
                 <span class="mt-4 text-xs font-bold tracking-[0.3em] uppercase text-gray-400">SmartStream</span>
             </div>
         </div>
-        <button type="button" onclick="window.skipIntro()" class="absolute bottom-8 right-8 text-xs font-semibold text-gray-300 hover:text-white bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-700/60 px-4 py-2 rounded-full transition backdrop-blur-md">
+        <button type="button" onclick="window.skipIntro()" class="absolute bottom-8 right-6 sm:right-8 text-xs font-semibold text-gray-300 hover:text-white bg-zinc-900/85 hover:bg-zinc-800 border border-zinc-700/60 px-4 py-2 rounded-full transition backdrop-blur-md">
             דלג על אינטרו ←
         </button>
     </div>
 
     <!-- ========================================================= -->
-    <!-- 2. Navigation Bar                                         -->
+    <!-- 2. Top Navigation Bar (Desktop Full / Mobile Streamlined) -->
     <!-- ========================================================= -->
-    <nav id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-4 sm:px-8 py-3.5 bg-gradient-to-b from-black/95 via-black/70 to-transparent flex items-center justify-between gap-3">
-        <div class="flex items-center gap-6">
-            <a href="#" onclick="window.filterCategory('all'); return false;" class="flex items-center gap-2 group" dir="ltr">
-                <div class="bg-red-600 p-2 rounded-xl group-hover:scale-105 transition shadow-lg shadow-red-600/30">
-                    <i data-lucide="play" class="w-5 h-5 text-white fill-white"></i>
+    <nav id="mainNavbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-3.5 md:px-8 py-3 md:py-3.5 bg-gradient-to-b from-black/95 via-black/75 to-transparent flex items-center justify-between gap-2">
+        <div class="flex items-center gap-6 min-w-0">
+            <a href="#" onclick="window.filterCategory('all'); return false;" class="flex items-center gap-2 group flex-shrink-0" dir="ltr">
+                <div class="bg-red-600 p-1.5 md:p-2 rounded-xl group-hover:scale-105 transition shadow-lg shadow-red-600/30">
+                    <i data-lucide="play" class="w-4 h-4 md:w-5 md:h-5 text-white fill-white"></i>
                 </div>
-                <span class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-200 to-red-500 bg-clip-text text-transparent">
+                <span class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-gray-200 to-red-500 bg-clip-text text-transparent">
                     SmartStream
                 </span>
             </a>
 
+            <!-- Desktop Category Links (Moved to Bottom Bar Sheet on Mobile) -->
             <div class="hidden lg:flex items-center gap-5 text-sm font-medium text-gray-300">
                 <button type="button" onclick="window.filterCategory('all')" class="hover:text-white transition text-white font-bold">דף הבית</button>
                 <button type="button" onclick="window.filterCategory('series')" class="hover:text-sky-300 transition text-sky-400 flex items-center gap-1">
@@ -382,8 +413,8 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-            <!-- Mobile Search Toggle -->
+        <div class="flex items-center gap-2 md:gap-3 flex-shrink-0">
+            <!-- Mobile Quick Search Trigger -->
             <button type="button" onclick="window.toggleMobileSearch()" class="md:hidden bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-gray-200 p-2 rounded-full transition" title="חיפוש סרטים">
                 <i data-lucide="search" class="w-4 h-4"></i>
             </button>
@@ -394,21 +425,22 @@
                 <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3 top-2"></i>
             </div>
 
-            <!-- Admin/Creator Controls (Shown exclusively for shovalkaufman@gmail.com) -->
-            <span id="adminCreatorBadge" class="hidden items-center gap-1.5 bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold px-3 py-1.5 rounded-full">
-                <i data-lucide="crown" class="w-3.5 h-3.5"></i> אדמין • יוצר
+            <!-- Admin/Creator Controls (Desktop Top Bar; on mobile also accessible in Bottom Menu) -->
+            <span id="adminCreatorBadge" class="hidden items-center gap-1.5 bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">
+                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">אדמין • יוצר</span>
             </span>
-            <button type="button" id="creatorUploadNavBtn" onclick="window.openCreatorUploadModal()" class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs px-3.5 py-2 rounded-full transition shadow-lg">
+            <button type="button" id="creatorUploadNavBtn" onclick="window.openCreatorUploadModal()" class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs px-3 md:px-3.5 py-2 rounded-full transition shadow-lg">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">העלה סרט / סדרה</span>
+                <span class="hidden md:inline">העלה סרט / סדרה</span>
             </button>
             <button type="button" id="adminPanelNavBtn" onclick="window.openAdminDashboard()" class="hidden items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 border border-amber-400/40 text-amber-300 font-bold text-xs px-3 py-2 rounded-full transition">
                 <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
-                <span class="hidden sm:inline">ניהול אדמין</span>
+                <span class="hidden md:inline">ניהול אדמין</span>
             </button>
 
-            <!-- Active Profile Selector Button -->
-            <button type="button" onclick="window.openProfileSelector()" class="bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-white font-medium text-xs px-3 py-1.5 rounded-full transition flex items-center gap-2">
+            <!-- Desktop Active Profile Selector Button (Hidden on mobile because Profile sits in center of bottom bar) -->
+            <button type="button" id="desktopNavProfileBtn" onclick="window.openProfileSelector()" class="hidden md:flex bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-white font-medium text-xs px-3 py-1.5 rounded-full transition items-center gap-2">
                 <div id="navProfileAvatar" class="w-6 h-6 rounded-full overflow-hidden bg-red-600 flex items-center justify-center">
                     <i data-lucide="user" class="w-3.5 h-3.5 text-white"></i>
                 </div>
@@ -417,7 +449,7 @@
             </button>
 
             <!-- Auth Login / Logout -->
-            <button type="button" id="authBtnModalToggle" onclick="window.openAuthModal('login')" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3.5 py-2 rounded-full transition shadow-lg shadow-red-600/30 flex items-center gap-1.5">
+            <button type="button" id="authBtnModalToggle" onclick="window.openAuthModal('login')" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3 md:px-3.5 py-2 rounded-full transition shadow-lg shadow-red-600/30 flex items-center gap-1.5">
                 <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                 <span>התחברות</span>
             </button>
@@ -428,48 +460,51 @@
     </nav>
 
     <!-- Collapsible Mobile Search Bar -->
-    <div id="mobileSearchBar" class="hidden md:hidden fixed top-[60px] left-0 right-0 z-40 px-4 py-2.5 bg-zinc-950/95 backdrop-blur-md border-b border-white/10">
-        <div class="relative">
-            <input type="text" id="mobileSearchInput" placeholder="חפש סרט, ז'אנר או תיאור..." oninput="window.handleSearch(this.value)" class="w-full bg-zinc-900 border border-zinc-700 rounded-full px-4 py-2 pr-9 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-red-600">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3 top-2.5"></i>
+    <div id="mobileSearchBar" class="hidden md:hidden fixed top-[56px] left-0 right-0 z-40 px-3.5 py-2.5 bg-zinc-950/95 backdrop-blur-md border-b border-white/10">
+        <div class="relative flex items-center gap-2">
+            <div class="relative flex-1">
+                <input type="text" id="mobileSearchInput" placeholder="חפש סרט, סדרה, ז'אנר..." oninput="window.handleSearch(this.value)" class="w-full bg-zinc-900 border border-zinc-700 rounded-full px-4 py-2 pr-9 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-red-600">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3 top-2.5"></i>
+            </div>
+            <button type="button" onclick="window.toggleMobileSearch()" class="text-xs font-bold text-gray-400 hover:text-white px-2.5 py-1.5">סגור</button>
         </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- 3. Cinematic Hero Banner                                  -->
+    <!-- 3. Cinematic Hero Banner (Responsive Mobile & Desktop)    -->
     <!-- ========================================================= -->
-    <header id="heroSection" class="relative h-[78vh] min-h-[520px] w-full flex items-end pb-16 px-6 sm:px-12 overflow-hidden">
+    <header id="heroSection" class="relative h-[64vh] min-h-[430px] md:h-[78vh] md:min-h-[520px] w-full flex items-end pb-12 md:pb-16 px-4 sm:px-8 md:px-12 overflow-hidden">
         <div class="absolute inset-0 z-0">
             <img id="heroImage" src="https://upload.wikimedia.org/wikipedia/commons/0/08/Tears_of_Steel_poster.jpg" onerror="window.handleImgFallback(this)" class="w-full h-full object-cover object-center opacity-55 transform scale-105 transition-all duration-700" alt="Hero Banner">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/55 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/45 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/90 via-[#0a0a0a]/45 to-transparent"></div>
         </div>
 
-        <div class="relative z-10 max-w-2xl space-y-4 animate-fade-in">
-            <div class="flex flex-wrap items-center gap-2">
+        <div class="relative z-10 w-full max-w-2xl space-y-3 md:space-y-4 animate-fade-in">
+            <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
                 <span id="heroBadge" class="bg-red-600 text-white font-black text-[10px] tracking-widest px-2.5 py-1 rounded uppercase">SmartStream • חינם לכולם</span>
-                <span id="heroCategory" class="text-xs text-gray-200 font-semibold bg-zinc-800/85 backdrop-blur px-2.5 py-1 rounded-md border border-zinc-700">מדע בדיוני ואקשן • 13+</span>
+                <span id="heroCategory" class="text-[11px] md:text-xs text-gray-200 font-semibold bg-zinc-800/85 backdrop-blur px-2.5 py-1 rounded-md border border-zinc-700">מדע בדיוני ואקשן • 13+</span>
             </div>
 
-            <h1 id="heroTitle" class="text-4xl sm:text-6xl font-black tracking-tight text-white drop-shadow-md">
+            <h1 id="heroTitle" class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white drop-shadow-md">
                 Tears of Steel
             </h1>
 
-            <p id="heroDescription" class="text-gray-300 text-sm sm:text-base line-clamp-3 leading-relaxed">
+            <p id="heroDescription" class="text-gray-300 text-xs sm:text-sm md:text-base line-clamp-3 leading-relaxed">
                 בעתיד דיסטופי שרובוטים שולטים בעיר אמסטרדם, קבוצת לוחמים ומדענים מנסה לשחזר את העבר ולהציל את האנושות דרך טכנולוגיות ניסיוניות.
             </p>
 
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-                <button type="button" id="heroPlayBtn" onclick="window.playMovie('tears_of_steel')" class="bg-white hover:bg-gray-200 text-black font-extrabold px-6 py-3 rounded-xl transition shadow-xl flex items-center gap-2 text-sm sm:text-base active:scale-95">
-                    <i data-lucide="play" class="w-5 h-5 fill-black"></i>
+            <div class="flex flex-wrap items-center gap-2.5 md:gap-3 pt-1 md:pt-2">
+                <button type="button" id="heroPlayBtn" onclick="window.playMovie('tears_of_steel')" class="bg-white hover:bg-gray-200 text-black font-extrabold px-5 md:px-6 py-2.5 md:py-3 rounded-xl transition shadow-xl flex items-center gap-2 text-xs sm:text-sm md:text-base active:scale-95">
+                    <i data-lucide="play" class="w-4 h-4 md:w-5 md:h-5 fill-black"></i>
                     <span>נגן עכשיו</span>
                 </button>
-                <button type="button" id="heroInfoBtn" onclick="window.openMovieDetails('tears_of_steel')" class="bg-zinc-800/85 hover:bg-zinc-700 text-white font-bold px-5 py-3 rounded-xl transition backdrop-blur border border-zinc-600 flex items-center gap-2 text-sm sm:text-base">
-                    <i data-lucide="info" class="w-5 h-5 text-gray-300"></i>
+                <button type="button" id="heroInfoBtn" onclick="window.openMovieDetails('tears_of_steel')" class="bg-zinc-800/85 hover:bg-zinc-700 text-white font-bold px-4 md:px-5 py-2.5 md:py-3 rounded-xl transition backdrop-blur border border-zinc-600 flex items-center gap-2 text-xs sm:text-sm md:text-base">
+                    <i data-lucide="info" class="w-4 h-4 md:w-5 md:h-5 text-gray-300"></i>
                     <span>מידע נוסף</span>
                 </button>
-                <button type="button" id="heroFavBtn" onclick="window.toggleFavoriteCloud('tears_of_steel')" class="bg-zinc-900/85 hover:bg-zinc-800 text-white font-bold px-4 py-3 rounded-xl transition border border-zinc-700 flex items-center gap-2 text-sm">
-                    <i data-lucide="bookmark" class="w-5 h-5 text-amber-400"></i>
+                <button type="button" id="heroFavBtn" onclick="window.toggleFavoriteCloud('tears_of_steel')" class="bg-zinc-900/85 hover:bg-zinc-800 text-white font-bold px-3.5 md:px-4 py-2.5 md:py-3 rounded-xl transition border border-zinc-700 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm">
+                    <i data-lucide="bookmark" class="w-4 h-4 md:w-5 md:h-5 text-amber-400"></i>
                     <span id="heroFavBtnText">הרשימה שלי</span>
                 </button>
             </div>
@@ -479,77 +514,77 @@
     <!-- ========================================================= -->
     <!-- 4. Catalog Shelves                                        -->
     <!-- ========================================================= -->
-    <main class="relative z-20 -mt-8 space-y-10 pb-20 px-4 sm:px-12">
+    <main class="relative z-20 -mt-6 md:-mt-8 space-y-8 md:space-y-10 pb-28 md:pb-20 px-3.5 sm:px-8 md:px-12 max-w-full overflow-hidden">
         <!-- Continue Watching Shelf -->
         <section id="continueWatchingSection" class="hidden">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2">
-                    <i data-lucide="clock" class="w-5 h-5 text-red-500"></i>
+            <div class="flex items-center justify-between mb-2.5 md:mb-3">
+                <h2 class="text-lg sm:text-xl md:text-2xl font-bold flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4 md:w-5 md:h-5 text-red-500"></i>
                     <span>המשך לצפות עבור <span id="continueProfileLabel" class="text-red-500">אורח</span></span>
                 </h2>
             </div>
-            <div id="continueWatchingRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="continueWatchingRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
 
         <!-- Series & Seasons Shelf -->
         <section id="seriesSection">
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2 text-sky-400">
-                <i data-lucide="tv" class="w-5 h-5"></i>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold mb-2.5 md:mb-3 flex items-center gap-2 text-sky-400">
+                <i data-lucide="tv" class="w-4 h-4 md:w-5 md:h-5"></i>
                 <span>סדרות ועונות לצפייה ברצף</span>
             </h2>
-            <div id="seriesRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="seriesRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
 
         <!-- Creator Originals Shelf -->
         <section id="creatorSection">
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2 text-amber-400">
-                <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold mb-2.5 md:mb-3 flex items-center gap-2 text-amber-400">
+                <i data-lucide="sparkles" class="w-4 h-4 md:w-5 md:h-5"></i>
                 <span>יצירות מקוריות (Smart Creator Originals)</span>
             </h2>
-            <div id="creatorRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="creatorRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
 
         <!-- Sci-Fi & Action Shelf -->
         <section id="scifiSection">
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2">
-                <i data-lucide="zap" class="w-5 h-5 text-red-500"></i>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold mb-2.5 md:mb-3 flex items-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4 md:w-5 md:h-5 text-red-500"></i>
                 <span>מדע בדיוני ואקשן</span>
             </h2>
-            <div id="scifiRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="scifiRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
 
         <!-- Family & Animation Shelf -->
         <section id="familySection">
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2">
-                <i data-lucide="smile" class="w-5 h-5 text-emerald-400"></i>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold mb-2.5 md:mb-3 flex items-center gap-2">
+                <i data-lucide="smile" class="w-4 h-4 md:w-5 md:h-5 text-emerald-400"></i>
                 <span>אנימציות לכל המשפחה</span>
             </h2>
-            <div id="familyRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="familyRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
 
         <!-- Public Domain & Classics Shelf -->
         <section id="classicsSection">
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2">
-                <i data-lucide="film" class="w-5 h-5 text-purple-400"></i>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold mb-2.5 md:mb-3 flex items-center gap-2">
+                <i data-lucide="film" class="w-4 h-4 md:w-5 md:h-5 text-purple-400"></i>
                 <span>נחלת הכלל וקלאסיקות</span>
             </h2>
-            <div id="classicsRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="classicsRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
 
         <!-- Cloud Favorites Shelf -->
         <section id="favoritesSection">
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 flex items-center gap-2">
-                <i data-lucide="bookmark" class="w-5 h-5 text-amber-400"></i>
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold mb-2.5 md:mb-3 flex items-center gap-2">
+                <i data-lucide="bookmark" class="w-4 h-4 md:w-5 md:h-5 text-amber-400"></i>
                 <span>הרשימה שלי</span>
             </h2>
-            <div id="favoritesRow" class="flex gap-4 overflow-x-auto no-scrollbar py-2"></div>
+            <div id="favoritesRow" class="flex gap-3 md:gap-4 overflow-x-auto no-scrollbar py-1.5"></div>
         </section>
     </main>
 
     <!-- ========================================================= -->
     <!-- 4B. Cinematic Footer (Terms of Use & Privacy Policy)      -->
     <!-- ========================================================= -->
-    <footer class="relative z-20 border-t border-white/10 bg-zinc-950/95 px-6 sm:px-12 py-10 text-gray-400">
+    <footer class="relative z-20 border-t border-white/10 bg-zinc-950/95 px-4 sm:px-8 md:px-12 pt-8 pb-28 md:py-10 text-gray-400">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="space-y-2">
                 <div class="flex items-center gap-2" dir="ltr">
@@ -563,12 +598,12 @@
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs font-bold">
-                <button type="button" onclick="window.openLegalModal('terms')" class="text-gray-300 hover:text-white transition flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-white/10 px-4 py-2.5 rounded-xl">
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-5 text-xs font-bold">
+                <button type="button" onclick="window.openLegalModal('terms')" class="text-gray-300 hover:text-white transition flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-white/10 px-3.5 py-2.5 rounded-xl">
                     <i data-lucide="file-text" class="w-4 h-4 text-red-500"></i>
                     <span>תנאי שימוש (Terms of Use)</span>
                 </button>
-                <button type="button" onclick="window.openLegalModal('privacy')" class="text-gray-300 hover:text-white transition flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-white/10 px-4 py-2.5 rounded-xl">
+                <button type="button" onclick="window.openLegalModal('privacy')" class="text-gray-300 hover:text-white transition flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-white/10 px-3.5 py-2.5 rounded-xl">
                     <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
                     <span>מדיניות פרטיות (Privacy Policy)</span>
                 </button>
@@ -582,37 +617,191 @@
     </footer>
 
     <!-- ========================================================= -->
-    <!-- 5. Profile Selector Modal ("מי צופה עכשיו?")              -->
+    <!-- 4C. Mobile Bottom Navigation Bar + Sheets (Mobile Only)   -->
     <!-- ========================================================= -->
-    <div id="profileModal" class="fixed inset-0 z-[9996] cinema-auditorium-bg hidden flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-        <div class="pointer-events-none fixed inset-x-0 top-0 h-32 bg-gradient-to-b from-red-600/20 to-transparent"></div>
-        <div class="pointer-events-none fixed inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-red-950/75 to-transparent"></div>
-        <div class="pointer-events-none fixed inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-red-950/75 to-transparent"></div>
+    <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-50 mobile-bottom-dock">
+        <div class="grid grid-cols-5 items-center h-16 px-1.5 max-w-full">
+            <!-- Slot 1: Home -->
+            <button type="button" id="mobileNavHomeBtn" onclick="window.mobileNavAction('home')" class="flex flex-col items-center justify-center gap-1 py-1 text-white transition active:scale-95">
+                <i data-lucide="home" class="w-5 h-5 text-red-500"></i>
+                <span class="text-[10px] font-extrabold">דף הבית</span>
+            </button>
 
-        <div class="glass-panel rounded-3xl w-full max-w-4xl p-6 sm:p-10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative text-center border border-white/15 my-auto">
-            <div class="flex items-center justify-between mb-4">
-                <button type="button" onclick="window.openProfileSettingsModal()" class="flex items-center gap-2 text-xs font-bold text-gray-300 hover:text-white bg-black/50 hover:bg-zinc-800 border border-white/15 px-3.5 py-2 rounded-full transition">
-                    <i data-lucide="settings" class="w-4 h-4 text-gray-300"></i>
+            <!-- Slot 2: Movie Categories -->
+            <button type="button" id="mobileNavCatsBtn" onclick="window.mobileNavAction('categories')" class="flex flex-col items-center justify-center gap-1 py-1 text-gray-400 hover:text-white transition active:scale-95">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">קטגוריות</span>
+            </button>
+
+            <!-- Slot 3 (CENTER): Active Viewer Profile Orb -->
+            <button type="button" id="mobileNavProfileBtn" onclick="window.openProfileSelector()" class="flex flex-col items-center justify-center -mt-5 transition active:scale-95" title="בחר פרופיל צופה">
+                <div id="mobileBottomProfileAvatar" class="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-gradient-to-br from-red-500 to-rose-700 border-2 border-white/85 shadow-[0_6px_22px_rgba(229,9,20,0.65)] flex items-center justify-center text-2xl">
+                    <span>🎬</span>
+                </div>
+                <span id="mobileBottomProfileName" class="text-[10px] font-black text-white mt-0.5 max-w-[64px] truncate">ראשי</span>
+            </button>
+
+            <!-- Slot 4: Quick Search -->
+            <button type="button" id="mobileNavSearchBtn" onclick="window.mobileNavAction('search')" class="flex flex-col items-center justify-center gap-1 py-1 text-gray-400 hover:text-white transition active:scale-95">
+                <i data-lucide="search" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">חיפוש</span>
+            </button>
+
+            <!-- Slot 5: Menu (More Options) -->
+            <button type="button" id="mobileNavMenuBtn" onclick="window.mobileNavAction('menu')" class="flex flex-col items-center justify-center gap-1 py-1 text-gray-400 hover:text-white transition active:scale-95">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">תפריט</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Categories Bottom Sheet -->
+    <div id="mobileCategoriesSheet" onclick="if(event.target===this) window.closeMobileSheets()" class="md:hidden fixed inset-0 z-[9985] bg-black/75 backdrop-blur-sm hidden flex items-end">
+        <div class="w-full bg-zinc-950 border-t border-white/15 rounded-t-3xl p-5 pb-8 space-y-4 shadow-2xl animate-sheet-up">
+            <div class="w-10 h-1 rounded-full bg-white/25 mx-auto"></div>
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-white flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-4 h-4 text-red-500"></i>
+                    <span>קטגוריות סרטים וסדרות</span>
+                </h3>
+                <button type="button" onclick="window.closeMobileSheets()" class="p-1.5 rounded-full bg-zinc-900 text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="window.selectMobileCategory('all')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-right transition">
+                    <span class="w-8 h-8 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center flex-shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-extrabold text-white">כל התכנים</span>
+                </button>
+                <button type="button" onclick="window.selectMobileCategory('series')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-right transition">
+                    <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0"><i data-lucide="tv" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-extrabold text-sky-300">סדרות ועונות</span>
+                </button>
+                <button type="button" onclick="window.selectMobileCategory('scifi')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-right transition">
+                    <span class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center flex-shrink-0"><i data-lucide="zap" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-extrabold text-white">מדע בדיוני ואקשן</span>
+                </button>
+                <button type="button" onclick="window.selectMobileCategory('family')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-right transition">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0"><i data-lucide="smile" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-extrabold text-white">לכל המשפחה</span>
+                </button>
+                <button type="button" onclick="window.selectMobileCategory('classics')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-right transition">
+                    <span class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center flex-shrink-0"><i data-lucide="film" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-extrabold text-white">קלאסיקות ונחלת הכלל</span>
+                </button>
+                <button type="button" onclick="window.selectMobileCategory('creator')" class="flex items-center gap-2.5 p-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-right transition">
+                    <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0"><i data-lucide="award" class="w-4 h-4"></i></span>
+                    <span class="text-xs font-extrabold text-amber-300">יצירות מקוריות</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile "More Options" Menu Bottom Sheet -->
+    <div id="mobileMoreMenuSheet" onclick="if(event.target===this) window.closeMobileSheets()" class="md:hidden fixed inset-0 z-[9985] bg-black/75 backdrop-blur-sm hidden flex items-end">
+        <div class="w-full bg-zinc-950 border-t border-white/15 rounded-t-3xl p-5 pb-8 space-y-4 shadow-2xl animate-sheet-up max-h-[85vh] overflow-y-auto">
+            <div class="w-10 h-1 rounded-full bg-white/25 mx-auto"></div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-black text-white">תפריט ואפשרויות נוספות</h3>
+                    <p id="mobileMenuAccountEmail" class="text-[11px] text-gray-400">מצב אורח • מחובר מקומית</p>
+                </div>
+                <button type="button" onclick="window.closeMobileSheets()" class="p-1.5 rounded-full bg-zinc-900 text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Admin Creator Quick Actions (Visible when Admin is logged in) -->
+            <div id="mobileMenuAdminBox" class="hidden bg-amber-500/10 border border-amber-400/35 rounded-2xl p-3 space-y-2">
+                <span class="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i> כלי ניהול ויוצר תוכן
+                </span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="window.closeMobileSheets(); window.openCreatorUploadModal();" class="bg-amber-500 text-black font-black text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> העלה תוכן
+                    </button>
+                    <button type="button" onclick="window.closeMobileSheets(); window.openAdminDashboard();" class="bg-zinc-900 border border-amber-400/40 text-amber-300 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5"></i> לוח אדמין
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <button type="button" onclick="window.closeMobileSheets(); window.openProfileSelector();" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900/90 border border-white/10 text-right">
+                    <span class="flex items-center gap-2.5 text-xs font-extrabold text-white">
+                        <i data-lucide="users" class="w-4 h-4 text-red-500"></i> החלפת פרופיל צופה
+                    </span>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-500"></i>
+                </button>
+
+                <button type="button" onclick="window.closeMobileSheets(); window.openProfileSettingsModal();" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900/90 border border-white/10 text-right">
+                    <span class="flex items-center gap-2.5 text-xs font-extrabold text-white">
+                        <i data-lucide="settings" class="w-4 h-4 text-sky-400"></i> הגדרות פרופילים וסל מיחזור
+                    </span>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-500"></i>
+                </button>
+
+                <button type="button" onclick="window.closeMobileSheets(); document.getElementById('favoritesSection')?.scrollIntoView({behavior:'smooth'});" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900/90 border border-white/10 text-right">
+                    <span class="flex items-center gap-2.5 text-xs font-extrabold text-white">
+                        <i data-lucide="bookmark" class="w-4 h-4 text-amber-400"></i> הרשימה שלי (מועדפים)
+                    </span>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-500"></i>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="window.closeMobileSheets(); window.openLegalModal('terms');" class="p-3 rounded-2xl bg-zinc-900/70 border border-white/10 text-xs font-bold text-gray-300 flex items-center justify-center gap-1.5">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-red-400"></i> תנאי שימוש
+                    </button>
+                    <button type="button" onclick="window.closeMobileSheets(); window.openLegalModal('privacy');" class="p-3 rounded-2xl bg-zinc-900/70 border border-white/10 text-xs font-bold text-gray-300 flex items-center justify-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> פרטיות
+                    </button>
+                </div>
+
+                <button type="button" id="mobileMenuLoginBtn" onclick="window.closeMobileSheets(); window.openAuthModal('login');" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs py-3 rounded-2xl transition flex items-center justify-center gap-2 mt-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> התחברות / הרשמה לענן
+                </button>
+                <button type="button" id="mobileMenuLogoutBtn" onclick="window.closeMobileSheets(); window.handleLogout();" class="hidden w-full bg-zinc-800 hover:bg-zinc-700 text-gray-200 font-extrabold text-xs py-3 rounded-2xl transition flex items-center justify-center gap-2 mt-2">
+                    <i data-lucide="log-out" class="w-4 h-4 text-red-400"></i> התנתקות מהחשבון
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 5. Profile Selector Modal ("מי צופה עכשיו?")              -->
+    <!--    Cinema Auditorium BG + Compact Proportional Mobile Box  -->
+    <!-- ========================================================= -->
+    <div id="profileModal" class="fixed inset-0 z-[9996] cinema-auditorium-bg hidden flex items-center justify-center p-3 sm:p-5 md:p-6 overflow-y-auto">
+        <div class="pointer-events-none fixed inset-x-0 top-0 h-24 md:h-32 bg-gradient-to-b from-red-600/20 to-transparent"></div>
+        <div class="pointer-events-none fixed inset-y-0 right-0 w-6 sm:w-12 md:w-20 bg-gradient-to-l from-red-950/75 to-transparent"></div>
+        <div class="pointer-events-none fixed inset-y-0 left-0 w-6 sm:w-12 md:w-20 bg-gradient-to-r from-red-950/75 to-transparent"></div>
+
+        <!-- Proportional compact container on mobile so the Cinema Auditorium frames it cleanly inside screen bounds -->
+        <div id="profileModalCard" class="glass-panel rounded-2xl md:rounded-3xl w-[90%] max-w-[355px] sm:max-w-[420px] md:max-w-4xl p-4 sm:p-6 md:p-10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] relative text-center border border-white/15 my-auto max-h-[82vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 mb-3 md:mb-4">
+                <button type="button" onclick="window.openProfileSettingsModal()" class="flex items-center gap-1.5 text-[11px] md:text-xs font-bold text-gray-300 hover:text-white bg-black/55 hover:bg-zinc-800 border border-white/15 px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-full transition">
+                    <i data-lucide="settings" class="w-3.5 h-3.5 md:w-4 md:h-4 text-gray-300"></i>
                     <span>הגדרות וסל מיחזור</span>
                     <span id="recycleBinBadgeCount" class="hidden bg-red-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
                 </button>
 
-                <button type="button" onclick="window.closeProfileSelector()" class="text-gray-300 hover:text-white p-2 rounded-full bg-black/50 hover:bg-red-600 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" onclick="window.closeProfileSelector()" class="text-gray-300 hover:text-white p-1.5 md:p-2 rounded-full bg-black/55 hover:bg-red-600 transition">
+                    <i data-lucide="x" class="w-4 h-4 md:w-5 md:h-5"></i>
                 </button>
             </div>
 
-            <div class="mb-6">
-                <span class="bg-red-600/25 text-red-400 border border-red-500/40 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-2">SmartStream Cinema Profiles</span>
-                <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">מי צופה עכשיו?</h2>
-                <p class="text-gray-300 text-xs sm:text-sm mt-2">בחר פרופיל צפייה, ערוך פרופיל קיים או צור פרופיל חדש עם הגבלת גיל</p>
+            <div class="mb-4 md:mb-6">
+                <span class="bg-red-600/25 text-red-400 border border-red-500/40 text-[10px] md:text-xs font-black px-2.5 md:px-3 py-0.5 md:py-1 rounded-full uppercase tracking-wider inline-block mb-1.5">SmartStream Cinema Profiles</span>
+                <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-white tracking-tight">מי צופה עכשיו?</h2>
+                <p class="text-gray-300 text-[11px] sm:text-xs md:text-sm mt-1 md:mt-2">בחר פרופיל צפייה או צור פרופיל חדש עם הגבלת גיל</p>
             </div>
 
-            <div id="profilesContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 justify-center my-6"></div>
+            <div id="profilesContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-5 justify-center my-4 md:my-6"></div>
 
-            <div class="pt-5 border-t border-white/10 flex flex-wrap justify-center items-center gap-4">
-                <button type="button" onclick="window.openCreateProfileModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-lg shadow-red-600/30 flex items-center gap-2 text-sm active:scale-95">
-                    <i data-lucide="plus" class="w-5 h-5"></i>
+            <div class="pt-3.5 md:pt-5 border-t border-white/10 flex flex-wrap justify-center items-center gap-3 md:gap-4">
+                <button type="button" onclick="window.openCreateProfileModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 md:px-6 py-2 md:py-2.5 rounded-xl transition shadow-lg shadow-red-600/30 flex items-center gap-2 text-xs md:text-sm active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4 md:w-5 md:h-5"></i>
                     <span>הוסף פרופיל חדש</span>
                 </button>
             </div>
@@ -775,31 +964,38 @@
 
     <!-- ========================================================= -->
     <!-- 7. Movie & Series Details Modal + Smart Preview           -->
+    <!--    Mobile Bottom-Sheet Cinema Card / Desktop Grand Modal   -->
     <!-- ========================================================= -->
-    <div id="movieDetailsModal" class="fixed inset-0 z-[9990] bg-black/85 hidden flex items-center justify-center p-4 sm:p-6 backdrop-blur-md overflow-y-auto">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl relative animate-fade-in my-auto">
-            <button type="button" onclick="window.closeMovieDetails()" class="absolute top-4 left-4 z-30 bg-black/70 hover:bg-red-600 text-white p-2 rounded-full transition">
-                <i data-lucide="x" class="w-5 h-5"></i>
+    <div id="movieDetailsModal" onclick="if(event.target===this) window.closeMovieDetails()" class="fixed inset-0 z-[9990] bg-black/85 hidden flex items-end md:items-center justify-center p-0 md:p-6 backdrop-blur-md">
+        <div class="bg-zinc-900 border-t md:border border-zinc-800 rounded-t-3xl md:rounded-3xl w-full md:max-w-3xl max-h-[91vh] md:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl relative animate-sheet-up md:animate-fade-in">
+            <!-- Mobile Sheet Top Handle -->
+            <div class="md:hidden absolute top-2 inset-x-0 z-30 flex justify-center pointer-events-none">
+                <div class="w-10 h-1 rounded-full bg-white/45 shadow"></div>
+            </div>
+
+            <button type="button" onclick="window.closeMovieDetails()" class="absolute top-3.5 md:top-4 left-3.5 md:left-4 z-30 bg-black/75 hover:bg-red-600 text-white p-2 rounded-full transition border border-white/15">
+                <i data-lucide="x" class="w-4 h-4 md:w-5 md:h-5"></i>
             </button>
 
-            <div class="relative h-64 sm:h-80 w-full bg-black overflow-hidden">
+            <!-- Top Video / Poster Preview Header -->
+            <div class="relative h-52 sm:h-64 md:h-80 w-full bg-black overflow-hidden flex-shrink-0">
                 <img id="modalCover" src="" onerror="window.handleImgFallback(this)" class="w-full h-full object-cover transition-opacity duration-500" alt="Movie Cover">
 
                 <video id="modalPreviewVideo" class="hidden absolute inset-0 w-full h-full object-cover cliffhanger-freeze-frame" playsinline></video>
 
-                <button type="button" id="modalPreviewMuteBtn" onclick="window.togglePreviewMute()" class="hidden absolute top-4 right-4 z-30 bg-black/70 hover:bg-black text-white p-2 rounded-full border border-white/20 transition" title="השתק/הפעל שמע תצוגה מקדימה">
+                <button type="button" id="modalPreviewMuteBtn" onclick="window.togglePreviewMute()" class="hidden absolute top-3.5 md:top-4 right-3.5 md:right-4 z-30 bg-black/75 hover:bg-black text-white p-2 rounded-full border border-white/20 transition" title="השתק/הפעל שמע תצוגה מקדימה">
                     <i data-lucide="volume-x" id="previewMuteIcon" class="w-4 h-4"></i>
                 </button>
 
-                <div id="previewStatusBadge" class="hidden absolute top-4 right-14 z-30 bg-red-600/90 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
+                <div id="previewStatusBadge" class="hidden absolute top-3.5 md:top-4 right-14 z-30 bg-red-600/90 text-white text-[10px] md:text-[11px] font-bold px-2.5 md:px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
                     <span id="previewStatusText">הצצת מתח...</span>
                 </div>
 
-                <div id="cliffhangerOverlay" class="hidden absolute inset-0 z-20 bg-black/65 backdrop-blur-[3px] flex flex-col items-center justify-center text-center p-6 animate-fade-in">
-                    <span class="bg-red-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest mb-2">שיא המתח</span>
-                    <h4 class="text-xl sm:text-2xl font-black text-white mb-2">רוצה לגלות מה קורה בהמשך?</h4>
-                    <button type="button" id="cliffhangerPlayFullBtn" class="bg-white hover:bg-gray-200 text-black font-extrabold px-6 py-2.5 rounded-xl transition shadow-xl flex items-center gap-2 text-sm">
+                <div id="cliffhangerOverlay" class="hidden absolute inset-0 z-20 bg-black/65 backdrop-blur-[3px] flex flex-col items-center justify-center text-center p-4 md:p-6 animate-fade-in">
+                    <span class="bg-red-600 text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest mb-1.5 md:mb-2">שיא המתח</span>
+                    <h4 class="text-lg sm:text-xl md:text-2xl font-black text-white mb-2">רוצה לגלות מה קורה בהמשך?</h4>
+                    <button type="button" id="cliffhangerPlayFullBtn" class="bg-white hover:bg-gray-200 text-black font-extrabold px-5 md:px-6 py-2 md:py-2.5 rounded-xl transition shadow-xl flex items-center gap-2 text-xs md:text-sm">
                         <i data-lucide="play" class="w-4 h-4 fill-black"></i>
                         <span>המשך לצפות בסרט המלא</span>
                     </button>
@@ -807,46 +1003,61 @@
 
                 <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/35 to-transparent pointer-events-none"></div>
 
-                <div class="absolute bottom-5 right-6 left-6 z-20 flex items-end justify-between pointer-events-none">
-                    <div class="space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="modalCategory" class="text-xs bg-red-600 text-white font-bold px-2.5 py-1 rounded-md">ז'אנר</span>
-                            <span id="modalAgeRating" class="text-xs bg-zinc-800/90 text-amber-300 font-extrabold px-2.5 py-1 rounded-md border border-amber-400/30">13+</span>
-                            <span id="modalOriginalBadge" class="hidden text-xs bg-amber-500 text-black font-black px-2.5 py-1 rounded-md">Smart Original</span>
+                <div class="absolute bottom-3 md:bottom-5 right-4 md:right-6 left-4 md:left-6 z-20 flex items-end justify-between pointer-events-none">
+                    <div class="space-y-1 md:space-y-1.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+                            <span id="modalCategory" class="text-[10px] md:text-xs bg-red-600 text-white font-bold px-2 md:px-2.5 py-0.5 md:py-1 rounded-md">ז'אנר</span>
+                            <span id="modalAgeRating" class="text-[10px] md:text-xs bg-zinc-800/90 text-amber-300 font-extrabold px-2 md:px-2.5 py-0.5 md:py-1 rounded-md border border-amber-400/30">13+</span>
+                            <span id="modalOriginalBadge" class="hidden text-[10px] md:text-xs bg-amber-500 text-black font-black px-2 md:px-2.5 py-0.5 md:py-1 rounded-md">Smart Original</span>
                             <!-- External Studio / Creator Credit Badge -->
-                            <div id="modalCreatorStudioBadge" class="hidden items-center gap-1.5 bg-black/80 border border-white/20 px-2.5 py-1 rounded-md backdrop-blur-md">
-                                <img id="modalCreatorStudioLogo" src="" class="hidden w-4 h-4 rounded-sm object-contain" alt="Studio Logo">
-                                <span id="modalCreatorStudioName" class="text-[11px] font-bold text-gray-200"></span>
+                            <div id="modalCreatorStudioBadge" class="hidden items-center gap-1.5 bg-black/80 border border-white/20 px-2 md:px-2.5 py-0.5 md:py-1 rounded-md backdrop-blur-md">
+                                <img id="modalCreatorStudioLogo" src="" class="hidden w-3.5 h-3.5 md:w-4 md:h-4 rounded-sm object-contain" alt="Studio Logo">
+                                <span id="modalCreatorStudioName" class="text-[10px] md:text-[11px] font-bold text-gray-200 truncate max-w-[130px]"></span>
                             </div>
                         </div>
-                        <img id="modalTitleLogo" src="" class="hidden max-h-14 sm:max-h-16 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" alt="Title Logo">
-                        <h2 id="modalTitle" class="text-3xl sm:text-4xl font-extrabold text-white drop-shadow">שם הסרט</h2>
+                        <img id="modalTitleLogo" src="" class="hidden max-h-11 sm:max-h-14 md:max-h-16 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" alt="Title Logo">
+                        <h2 id="modalTitle" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white drop-shadow truncate">שם הסרט</h2>
                     </div>
                 </div>
             </div>
 
-            <div class="p-6 sm:p-7 space-y-4">
-                <p id="modalDescription" class="text-gray-300 text-sm sm:text-base leading-relaxed">תיאור הסרט...</p>
-
-                <!-- Series Seasons & Episodes Selector -->
-                <div id="seriesEpisodesContainer" class="hidden space-y-3 bg-zinc-950/90 border border-white/10 rounded-2xl p-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h4 class="text-sm font-black text-sky-400 flex items-center gap-1.5">
-                            <i data-lucide="layers" class="w-4 h-4"></i>
-                            <span>עונות ופרקים</span>
-                        </h4>
-                        <div id="seasonTabsBar" class="flex flex-wrap gap-1.5"></div>
-                    </div>
-                    <div id="episodesListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+            <!-- Scrollable Details & Thumb-Friendly Mobile Actions -->
+            <div class="p-4 sm:p-6 md:p-7 space-y-4 overflow-y-auto flex-1">
+                <!-- Primary Mobile-First Action Bar (Full-width Play button on mobile for instant thumb reach!) -->
+                <div class="flex flex-col sm:flex-row-reverse items-stretch sm:items-center justify-between gap-2.5 md:hidden">
+                    <button type="button" id="modalPlayBtnMobile" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 px-5 rounded-2xl transition shadow-lg shadow-red-600/30 flex items-center justify-center gap-2 text-sm active:scale-[0.98]">
+                        <i data-lucide="play" class="w-5 h-5 fill-white"></i>
+                        <span id="modalPlayBtnLabelMobile">נגן עכשיו</span>
+                    </button>
+                    <button type="button" id="modalFavBtnMobile" class="w-full bg-zinc-800/90 hover:bg-zinc-700 text-white font-bold py-2.5 px-4 rounded-2xl transition border border-white/10 flex items-center justify-center gap-2 text-xs">
+                        <i data-lucide="bookmark" class="w-4 h-4 text-amber-400"></i>
+                        <span id="modalFavTextMobile">הוסף לרשימה שלי</span>
+                    </button>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 text-xs text-gray-400 border-y border-zinc-800 py-3">
+                <!-- Metadata Chips -->
+                <div class="flex flex-wrap items-center gap-2.5 md:gap-4 text-[11px] md:text-xs text-gray-400 bg-zinc-950/70 md:bg-transparent px-3 py-2 md:p-0 rounded-xl md:rounded-none border border-white/5 md:border-x-0 md:border-y md:border-zinc-800 md:py-3">
                     <div>משך: <span id="modalDuration" class="text-white font-semibold">12 דקות</span></div>
                     <div>•</div>
                     <div>איכות: <span id="modalQuality" class="text-amber-400 font-bold">Adaptive HD / MP4</span></div>
                 </div>
 
-                <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
+                <p id="modalDescription" class="text-gray-300 text-xs sm:text-sm md:text-base leading-relaxed">תיאור הסרט...</p>
+
+                <!-- Series Seasons & Episodes Selector -->
+                <div id="seriesEpisodesContainer" class="hidden space-y-3 bg-zinc-950/90 border border-white/10 rounded-2xl p-3.5 md:p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs md:text-sm font-black text-sky-400 flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>עונות ופרקים</span>
+                        </h4>
+                        <div id="seasonTabsBar" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div id="episodesListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-0.5"></div>
+                </div>
+
+                <!-- Desktop Action Bar -->
+                <div class="hidden md:flex flex-wrap justify-between items-center gap-3 pt-1">
                     <button type="button" id="modalFavBtn" class="bg-zinc-800 hover:bg-zinc-700 text-white font-bold px-5 py-3 rounded-xl transition flex items-center gap-2 text-xs sm:text-sm">
                         <i data-lucide="bookmark" class="w-4 h-4 text-amber-400"></i>
                         <span id="modalFavText">הוסף לרשימה שלי</span>
@@ -863,6 +1074,7 @@
 
     <!-- ========================================================= -->
     <!-- 8. Custom Video Player + 13 Subtitles + Credits PiP       -->
+    <!--    (Completely Untouched as Requested)                    -->
     <!-- ========================================================= -->
     <div id="customPlayer">
         <div id="playerBuffering" class="player-buffering-overlay">
@@ -1121,7 +1333,7 @@
     <!-- 9. Authentication Modal + Two-Step Verification           -->
     <!-- ========================================================= -->
     <div id="authModal" class="fixed inset-0 z-[9998] bg-black/85 hidden flex items-center justify-center p-4 backdrop-blur-md">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-7 relative shadow-2xl animate-fade-in">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl w-full max-w-md p-6 sm:p-7 relative shadow-2xl animate-fade-in">
             <button type="button" onclick="window.closeAuthModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white p-2 rounded-full bg-zinc-800">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -1561,8 +1773,8 @@
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-[99999] flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Toast Notification Container (Raised slightly on mobile above bottom nav bar) -->
+    <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-[99999] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
     <!-- ========================================================= -->
     <!-- Application Logic & Firebase Cloud Sync                   -->
@@ -1853,7 +2065,7 @@ service cloud.firestore {
         };
 
         // =========================================================
-        // 2. Role Permissions & Viewer Profiles State
+        // 2. Role Permissions, Mobile Bottom Nav & Viewer Profiles
         // =========================================================
         window.isAdminCreator = () => {
             const email = (currentUser?.email || auth?.currentUser?.email || '').trim().toLowerCase();
@@ -1865,6 +2077,7 @@ service cloud.firestore {
             const badge = document.getElementById('adminCreatorBadge');
             const uploadBtn = document.getElementById('creatorUploadNavBtn');
             const adminBtn = document.getElementById('adminPanelNavBtn');
+            const mobileAdminBox = document.getElementById('mobileMenuAdminBox');
 
             if (isAdmin) {
                 badge?.classList.remove('hidden');
@@ -1873,6 +2086,7 @@ service cloud.firestore {
                 uploadBtn?.classList.add('inline-flex');
                 adminBtn?.classList.remove('hidden');
                 adminBtn?.classList.add('inline-flex');
+                mobileAdminBox?.classList.remove('hidden');
             } else {
                 badge?.classList.add('hidden');
                 badge?.classList.remove('inline-flex');
@@ -1880,6 +2094,82 @@ service cloud.firestore {
                 uploadBtn?.classList.remove('inline-flex');
                 adminBtn?.classList.add('hidden');
                 adminBtn?.classList.remove('inline-flex');
+                mobileAdminBox?.classList.add('hidden');
+            }
+        };
+
+        // Mobile Bottom Navigation & Sheets Handlers
+        window.closeMobileSheets = () => {
+            document.getElementById('mobileCategoriesSheet')?.classList.add('hidden');
+            document.getElementById('mobileMoreMenuSheet')?.classList.add('hidden');
+        };
+
+        function setMobileBottomNavActive(tab) {
+            const map = {
+                home: 'mobileNavHomeBtn',
+                categories: 'mobileNavCatsBtn',
+                search: 'mobileNavSearchBtn',
+                menu: 'mobileNavMenuBtn'
+            };
+            Object.entries(map).forEach(([key, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                const icon = btn.querySelector('svg, i');
+                if (key === tab) {
+                    btn.classList.remove('text-gray-400');
+                    btn.classList.add('text-white');
+                    icon?.classList.add('text-red-500');
+                } else {
+                    btn.classList.remove('text-white');
+                    btn.classList.add('text-gray-400');
+                    icon?.classList.remove('text-red-500');
+                }
+            });
+        }
+
+        window.mobileNavAction = (action) => {
+            if (action === 'home') {
+                window.closeMobileSheets();
+                setMobileBottomNavActive('home');
+                window.filterCategory('all');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (action === 'categories') {
+                const sheet = document.getElementById('mobileCategoriesSheet');
+                const wasHidden = sheet?.classList.contains('hidden');
+                window.closeMobileSheets();
+                if (wasHidden) {
+                    sheet?.classList.remove('hidden');
+                    setMobileBottomNavActive('categories');
+                    if (window.lucide) window.lucide.createIcons();
+                } else {
+                    setMobileBottomNavActive('home');
+                }
+            } else if (action === 'search') {
+                window.closeMobileSheets();
+                setMobileBottomNavActive('search');
+                const bar = document.getElementById('mobileSearchBar');
+                bar?.classList.remove('hidden');
+                document.getElementById('mobileSearchInput')?.focus();
+            } else if (action === 'menu') {
+                const sheet = document.getElementById('mobileMoreMenuSheet');
+                const wasHidden = sheet?.classList.contains('hidden');
+                window.closeMobileSheets();
+                if (wasHidden) {
+                    sheet?.classList.remove('hidden');
+                    setMobileBottomNavActive('menu');
+                    if (window.lucide) window.lucide.createIcons();
+                } else {
+                    setMobileBottomNavActive('home');
+                }
+            }
+        };
+
+        window.selectMobileCategory = (cat) => {
+            window.closeMobileSheets();
+            setMobileBottomNavActive('categories');
+            window.filterCategory(cat);
+            if (cat === 'all') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         };
 
@@ -1951,17 +2241,25 @@ service cloud.firestore {
             const preset = getAvatarPreset(prof.avatarId);
             const nameEl = document.getElementById('navProfileName');
             const avatarEl = document.getElementById('navProfileAvatar');
+            const mobileNameEl = document.getElementById('mobileBottomProfileName');
+            const mobileAvatarEl = document.getElementById('mobileBottomProfileAvatar');
             const contLabel = document.getElementById('continueProfileLabel');
 
             if (nameEl) nameEl.textContent = prof.name;
+            if (mobileNameEl) mobileNameEl.textContent = prof.name;
             if (contLabel) contLabel.textContent = prof.name;
             if (avatarEl) {
                 avatarEl.className = `w-6 h-6 rounded-full bg-gradient-to-br ${preset.bg} flex items-center justify-center text-xs`;
                 avatarEl.innerHTML = `<span>${preset.emoji}</span>`;
             }
+            if (mobileAvatarEl) {
+                mobileAvatarEl.className = `w-[52px] h-[52px] rounded-2xl bg-gradient-to-br ${preset.bg} border-2 border-white/85 shadow-[0_6px_22px_rgba(229,9,20,0.65)] flex items-center justify-center text-2xl`;
+                mobileAvatarEl.innerHTML = `<span>${preset.emoji}</span>`;
+            }
         }
 
         window.openProfileSelector = () => {
+            window.closeMobileSheets();
             renderProfilesGrid();
             document.getElementById('profileModal')?.classList.remove('hidden');
             if (window.lucide) window.lucide.createIcons();
@@ -1989,22 +2287,22 @@ service cloud.firestore {
                 const isActive = window.activeSubProfile?.id === prof.id;
                 const ageBadge = prof.isKids ? 'ילדים' : (prof.ageRating === 'all' ? 'G' : `${prof.ageRating}+`);
                 return `
-                    <div class="profile-card relative group bg-zinc-900/80 border ${isActive ? 'border-red-500 shadow-[0_0_25px_rgba(229,9,20,0.4)]' : 'border-white/10 hover:border-white/30'} rounded-3xl p-4 flex flex-col items-center cursor-pointer" onclick="window.selectActiveProfile('${prof.id}')">
-                        <div class="profile-ghost-actions absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10">
-                            <button type="button" onclick="event.stopPropagation(); window.openEditProfileModal('${prof.id}')" class="p-1.5 rounded-full bg-black/60 hover:bg-zinc-700 text-white border border-white/20 transition" title="ערוך פרופיל">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    <div class="profile-card relative group bg-zinc-900/85 border ${isActive ? 'border-red-500 shadow-[0_0_20px_rgba(229,9,20,0.4)]' : 'border-white/10 hover:border-white/30'} rounded-2xl md:rounded-3xl p-3 md:p-4 flex flex-col items-center cursor-pointer" onclick="window.selectActiveProfile('${prof.id}')">
+                        <div class="profile-ghost-actions absolute top-2 inset-x-2 md:top-2.5 md:inset-x-2.5 flex items-center justify-between z-10">
+                            <button type="button" onclick="event.stopPropagation(); window.openEditProfileModal('${prof.id}')" class="p-1 md:p-1.5 rounded-full bg-black/65 hover:bg-zinc-700 text-white border border-white/20 transition" title="ערוך פרופיל">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                             </button>
                             ${allProfilesList.length > 1 ? `
-                            <button type="button" onclick="event.stopPropagation(); window.promptDeleteProfile('${prof.id}')" class="p-1.5 rounded-full bg-black/60 hover:bg-red-600 text-gray-300 hover:text-white border border-white/15 transition" title="מחק פרופיל">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <button type="button" onclick="event.stopPropagation(); window.promptDeleteProfile('${prof.id}')" class="p-1 md:p-1.5 rounded-full bg-black/65 hover:bg-red-600 text-gray-300 hover:text-white border border-white/15 transition" title="מחק פרופיל">
+                                <i data-lucide="trash-2" class="w-3 h-3 md:w-3.5 md:h-3.5"></i>
                             </button>` : '<span></span>'}
                         </div>
 
-                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br ${preset.bg} flex items-center justify-center text-4xl sm:text-5xl shadow-xl mb-3 mt-2 border-2 ${isActive ? 'border-white' : 'border-transparent'}">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 md:w-24 md:h-24 rounded-xl md:rounded-2xl bg-gradient-to-br ${preset.bg} flex items-center justify-center text-2xl sm:text-3xl md:text-5xl shadow-xl mb-2 md:mb-3 mt-3 md:mt-2 border-2 ${isActive ? 'border-white' : 'border-transparent'}">
                             ${preset.emoji}
                         </div>
-                        <span class="text-sm sm:text-base font-extrabold text-white truncate max-w-full">${prof.name}</span>
-                        <span class="mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${prof.isKids ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-800 text-gray-300'}">${ageBadge}</span>
+                        <span class="text-xs sm:text-sm md:text-base font-extrabold text-white truncate max-w-full">${prof.name}</span>
+                        <span class="mt-1 text-[9px] md:text-[10px] font-bold px-2 py-0.5 rounded-full ${prof.isKids ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-zinc-800 text-gray-300'}">${ageBadge}</span>
                     </div>
                 `;
             }).join('');
@@ -2264,12 +2562,22 @@ service cloud.firestore {
         function onUserSignedInUI(user) {
             const loginBtn = document.getElementById('authBtnModalToggle');
             const logoutBtn = document.getElementById('logoutBtn');
+            const mobileLoginBtn = document.getElementById('mobileMenuLoginBtn');
+            const mobileLogoutBtn = document.getElementById('mobileMenuLogoutBtn');
+            const mobileAccEmail = document.getElementById('mobileMenuAccountEmail');
+
             if (user && user.email) {
                 loginBtn?.classList.add('hidden');
                 logoutBtn?.classList.remove('hidden');
+                mobileLoginBtn?.classList.add('hidden');
+                mobileLogoutBtn?.classList.remove('hidden');
+                if (mobileAccEmail) mobileAccEmail.textContent = `מחובר לענן: ${user.email}`;
             } else {
                 loginBtn?.classList.remove('hidden');
                 logoutBtn?.classList.add('hidden');
+                mobileLoginBtn?.classList.remove('hidden');
+                mobileLogoutBtn?.classList.add('hidden');
+                if (mobileAccEmail) mobileAccEmail.textContent = 'מצב אורח • מחובר מקומית';
             }
             window.syncRolePermissionsUI();
             updateNavbarProfileUI();
@@ -2938,7 +3246,7 @@ service cloud.firestore {
                 ? `<span class="bg-amber-500 text-black font-black text-[9px] px-2 py-0.5 rounded uppercase shadow">Smart Original</span>`
                 : `<span class="bg-black/75 border border-white/15 text-gray-200 font-bold text-[9px] px-2 py-0.5 rounded backdrop-blur flex items-center gap-1">
                     ${item.creatorLogo ? `<img src="${item.creatorLogo}" class="w-3 h-3 rounded-xs object-contain" alt="">` : ''}
-                    <span class="truncate max-w-[110px]">${item.creatorName || 'SmartStream'}</span>
+                    <span class="truncate max-w-[90px] sm:max-w-[110px]">${item.creatorName || 'SmartStream'}</span>
                    </span>`;
 
             const progressBarHtml = progressData && progressData.duration > 0
@@ -2948,19 +3256,19 @@ service cloud.firestore {
                 : '';
 
             return `
-                <div onclick="window.openMovieDetails('${item.id}')" class="movie-card relative flex-shrink-0 w-44 sm:w-56 h-64 sm:h-72 rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 cursor-pointer group">
+                <div onclick="window.openMovieDetails('${item.id}')" class="movie-card relative flex-shrink-0 w-36 sm:w-44 md:w-56 h-52 sm:h-64 md:h-72 rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 cursor-pointer group">
                     <img src="${item.poster || window.SAFE_POSTER_FALLBACK}" onerror="window.handleImgFallback(this)" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="${item.title}">
                     <div class="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent"></div>
 
-                    <div class="absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-1">
+                    <div class="absolute top-2 right-2 left-2 md:top-2.5 md:right-2.5 md:left-2.5 flex items-center justify-between gap-1">
                         ${badgeHtml}
                         <span class="bg-black/75 text-amber-300 text-[9px] font-black px-1.5 py-0.5 rounded border border-amber-400/30">${item.ageRating === 'all' ? 'G' : item.ageRating + '+'}</span>
                     </div>
 
-                    <div class="absolute bottom-3 right-3 left-3 space-y-1">
-                        ${item.titleLogo ? `<img src="${item.titleLogo}" class="max-h-9 object-contain mb-1" alt="${item.title}">` : ''}
-                        <h3 class="text-sm sm:text-base font-extrabold text-white line-clamp-1">${item.title}</h3>
-                        <p class="text-[11px] text-gray-300 line-clamp-1">${item.isSeries ? '📺 ' + item.duration : item.categoryLabel}</p>
+                    <div class="absolute bottom-2.5 right-2.5 left-2.5 md:bottom-3 md:right-3 md:left-3 space-y-0.5 md:space-y-1">
+                        ${item.titleLogo ? `<img src="${item.titleLogo}" class="max-h-7 md:max-h-9 object-contain mb-1" alt="${item.title}">` : ''}
+                        <h3 class="text-xs sm:text-sm md:text-base font-extrabold text-white line-clamp-1">${item.title}</h3>
+                        <p class="text-[10px] md:text-[11px] text-gray-300 line-clamp-1">${item.isSeries ? '📺 ' + item.duration : item.categoryLabel}</p>
                     </div>
                     ${progressBarHtml}
                 </div>
@@ -3003,7 +3311,7 @@ service cloud.firestore {
                 }
                 row.innerHTML = matched.length > 0
                     ? matched.map(m => createMediaCardHTML(m)).join('')
-                    : `<div class="text-xs text-gray-500 py-6 px-4 bg-zinc-900/50 rounded-2xl border border-white/5 w-full">אין תכנים להצגה בקטגוריה זו כרגע.</div>`;
+                    : `<div class="text-xs text-gray-500 py-5 px-4 bg-zinc-900/50 rounded-2xl border border-white/5 w-full">אין תכנים להצגה בקטגוריה זו כרגע.</div>`;
             };
 
             renderShelf('seriesRow', 'seriesSection', m => m.isSeries || m.category === 'series');
@@ -3260,10 +3568,11 @@ service cloud.firestore {
                 `;
             }).join('');
 
+            const epPlayLabel = selectedEpisodeObj ? `נגן עונה ${selectedSeasonNumber} פרק ${selectedEpisodeObj.episode}` : 'נגן במסך מלא';
             const playBtnLabel = document.getElementById('modalPlayBtnLabel');
-            if (playBtnLabel && selectedEpisodeObj) {
-                playBtnLabel.textContent = `נגן עונה ${selectedSeasonNumber} פרק ${selectedEpisodeObj.episode}`;
-            }
+            const playBtnLabelMobile = document.getElementById('modalPlayBtnLabelMobile');
+            if (playBtnLabel) playBtnLabel.textContent = epPlayLabel;
+            if (playBtnLabelMobile) playBtnLabelMobile.textContent = epPlayLabel;
             if (window.lucide) window.lucide.createIcons();
         }
 
@@ -3343,40 +3652,45 @@ service cloud.firestore {
 
             const seriesBox = document.getElementById('seriesEpisodesContainer');
             const playBtnLabel = document.getElementById('modalPlayBtnLabel');
+            const playBtnLabelMobile = document.getElementById('modalPlayBtnLabelMobile');
             if (item.isSeries && Array.isArray(item.seasons) && item.seasons.length > 0) {
                 seriesBox?.classList.remove('hidden');
                 renderSeriesEpisodesUI(item, item.seasons[0].seasonNumber || 1);
             } else {
                 seriesBox?.classList.add('hidden');
                 if (playBtnLabel) playBtnLabel.textContent = 'נגן במסך מלא';
+                if (playBtnLabelMobile) playBtnLabelMobile.textContent = 'נגן עכשיו';
             }
 
             const syncModalFavLabel = () => {
                 const favs = getFavoritesList();
+                const labelTxt = favs.includes(item.id) ? 'הסר מהרשימה שלי' : 'הוסף לרשימה שלי';
                 const favText = document.getElementById('modalFavText');
-                if (favText) {
-                    favText.textContent = favs.includes(item.id) ? 'הסר מהרשימה שלי' : 'הוסף לרשימה שלי';
-                }
+                const favTextMobile = document.getElementById('modalFavTextMobile');
+                if (favText) favText.textContent = labelTxt;
+                if (favTextMobile) favTextMobile.textContent = labelTxt;
             };
             syncModalFavLabel();
 
+            const handleToggleFav = () => {
+                window.toggleFavoriteCloud(item.id);
+                syncModalFavLabel();
+            };
             const favBtn = document.getElementById('modalFavBtn');
-            if (favBtn) {
-                favBtn.onclick = () => {
-                    window.toggleFavoriteCloud(item.id);
-                    syncModalFavLabel();
-                };
-            }
+            const favBtnMobile = document.getElementById('modalFavBtnMobile');
+            if (favBtn) favBtn.onclick = handleToggleFav;
+            if (favBtnMobile) favBtnMobile.onclick = handleToggleFav;
 
+            const handleStartPlay = () => {
+                const sNum = selectedSeasonNumber || 1;
+                const eNum = selectedEpisodeObj?.episode || 1;
+                window.closeMovieDetails();
+                window.playMovie(item.id, sNum, eNum);
+            };
             const playBtn = document.getElementById('modalPlayBtn');
-            if (playBtn) {
-                playBtn.onclick = () => {
-                    const sNum = selectedSeasonNumber || 1;
-                    const eNum = selectedEpisodeObj?.episode || 1;
-                    window.closeMovieDetails();
-                    window.playMovie(item.id, sNum, eNum);
-                };
-            }
+            const playBtnMobile = document.getElementById('modalPlayBtnMobile');
+            if (playBtn) playBtn.onclick = handleStartPlay;
+            if (playBtnMobile) playBtnMobile.onclick = handleStartPlay;
 
             document.getElementById('movieDetailsModal')?.classList.remove('hidden');
             if (window.lucide) window.lucide.createIcons();
@@ -3403,6 +3717,7 @@ service cloud.firestore {
 
         // =========================================================
         // 7. Custom Video Player, Firestore Micro-Chunking & Audio
+        //    (Unchanged Logic)
         // =========================================================
         let activePlayingItem = null;
         let activePlayingSeason = 1;
@@ -3626,14 +3941,12 @@ service cloud.firestore {
                 }
             };
 
-            // Automatic 6.5s watchdog failover if a CDN stream hangs or is blocked by network/CORS
             serverLoadWatchdogTimer = setTimeout(() => {
                 if (video && (video.readyState < 2 || video.paused)) {
                     triggerFailoverToNextServer(`${sourceEntry.label} אינו מגיב`);
                 }
             }, 6500);
 
-            // Ensure audio is unlocked
             const targetVol = parseFloat(document.getElementById('volumeBar')?.value || '1');
             video.muted = false;
             video.defaultMuted = false;
@@ -3652,7 +3965,6 @@ service cloud.firestore {
                         syncMuteAndVolumeIcons();
                         resetHudAutoHideTimer();
                     }).catch(() => {
-                        // Browser blocked unmuted autoplay after async network wait -> start muted and show prominent unmute button
                         video.muted = true;
                         unmuteBanner?.classList.remove('hidden');
                         syncMuteAndVolumeIcons();
@@ -3706,7 +4018,6 @@ service cloud.firestore {
             const playIcon = document.getElementById('playIcon');
             const video = document.getElementById('mainVideo');
 
-            // Unlock browser audio synchronously inside the click gesture
             if (video) {
                 video.muted = false;
                 video.defaultMuted = false;
@@ -3739,8 +4050,6 @@ service cloud.firestore {
 
             if (titleEl) titleEl.textContent = displayTitle;
 
-            // Build prioritized server list:
-            // Dedicated Akamai server is activated EXCLUSIVELY for Blender Studio movies, followed by backup servers.
             const isBlenderStudioMovie = item.isBlenderStudio === true || item.creatorName === 'Blender Studio';
             activeServerSources = [];
 
@@ -4014,7 +4323,6 @@ service cloud.firestore {
                 }
             });
 
-            // Save rating per active profile
             if (activePlayingItem) {
                 try {
                     const ratingsMap = JSON.parse(localStorage.getItem(getProfileStorageKey('ratings')) || '{}');
@@ -4243,7 +4551,6 @@ service cloud.firestore {
                 updateActiveSubtitleCue();
 
                 if (activePlayingItem && isFinite(video.duration) && video.duration > 10) {
-                    // Save Continue Watching progress
                     if (Math.floor(video.currentTime) % 4 === 0) {
                         const progressMap = getContinueWatchingMap();
                         progressMap[activePlayingItem.id] = {
@@ -4254,7 +4561,6 @@ service cloud.firestore {
                         localStorage.setItem(getProfileStorageKey('progress'), JSON.stringify(progressMap));
                     }
 
-                    // Trigger Credits PiP 30 seconds before the end (for videos longer than 90s)
                     if (video.duration > 90 && (video.duration - video.currentTime) <= 30 && !creditsPipTriggeredForCurrentPlay) {
                         triggerCreditsPipOverlay();
                     }
@@ -4531,7 +4837,6 @@ service cloud.firestore {
                     return;
                 }
 
-                // Process Poster, Title Logo, and Creator Studio Logo
                 const posterFile = document.getElementById('creatorMoviePosterFile')?.files?.[0];
                 const posterUrlInput = document.getElementById('creatorMoviePoster')?.value.trim();
                 const posterData = posterFile
@@ -4802,4 +5107,4 @@ service cloud.firestore {
         }
     </script>
 </body>
-                    </html>
+</html>
